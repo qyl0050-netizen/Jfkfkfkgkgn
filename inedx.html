@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المراجعة الشاملة والمركزة — Engineering Mathematics I</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#0f172a',
+            cardbg: '#1e293b',
+            borderbg: '#334155',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX 0.16.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Cairo', sans-serif; }
+
+    /* Ensure all math renders cleanly in LTR inside RTL Arabic text */
+    .math-block {
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.65rem 0.75rem;
+      margin: 0.5rem 0;
+      border-radius: 0.75rem;
+    }
+    .math-inline, .katex {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .katex-display {
+      direction: ltr !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+      margin: 0.4rem 0 !important;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Accordion smooth reveal */
+    .accordion-content { display: none; }
+    .accordion-content.open { display: block; animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Highlight search match */
+    .search-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slatebg dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+  <!-- Right Sidebar (RTL Navigation) -->
+  <aside id="sidebar" class="fixed top-0 right-0 z-50 h-full w-72 bg-white dark:bg-cardbg border-l border-slate-200 dark:border-borderbg transform translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col shadow-xl lg:shadow-none">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-200 dark:border-borderbg flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-extrabold text-sm shadow">EM1</span>
+          <h1 class="font-extrabold text-sm leading-tight text-slate-900 dark:text-white">Engineering Math I</h1>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">كلية هندسة الذكاء الاصطناعي — م2</p>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="إغلاق القائمة">
+        ✕
+      </button>
+    </div>
+
+    <!-- Progress Widget -->
+    <div class="p-4 border-b border-slate-200 dark:border-borderbg bg-slate-50/70 dark:bg-slate-900/40">
+      <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+        <span class="text-slate-700 dark:text-slate-300">نسبة إنجاز المراجعة</span>
+        <span id="progressText" class="text-emerald-600 dark:text-emerald-400">0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <p id="progressCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 من 8 وحدات مكتملة</p>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="navList" class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm">
+      <button data-tab="tab-cheatsheet" onclick="switchTab('tab-cheatsheet')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🗺️</span>
+        <span class="flex-1 truncate">ورقة القوانين الذهبية</span>
+      </button>
+      <button data-tab="tab-partial" onclick="switchTab('tab-partial')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🧩</span>
+        <span class="flex-1 truncate">الكسور الجزئية (Partial)</span>
+        <span id="badge-partial" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec1" onclick="switchTab('tab-lec1')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">📘</span>
+        <span class="flex-1 truncate">Lec 1: الرتبة الأولى</span>
+        <span id="badge-lec1" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec2" onclick="switchTab('tab-lec2')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">⚡</span>
+        <span class="flex-1 truncate">Lec 2: تعريف لابلاس</span>
+        <span id="badge-lec2" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec34" onclick="switchTab('tab-lec34')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🔧</span>
+        <span class="flex-1 truncate">Lec 3-4: خصائص لابلاس</span>
+        <span id="badge-lec34" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec5" onclick="switchTab('tab-lec5')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🔄</span>
+        <span class="flex-1 truncate">Lec 5: لابلاس العكسي</span>
+        <span id="badge-lec5" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec6" onclick="switchTab('tab-lec6')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🎯</span>
+        <span class="flex-1 truncate">Lec 6: حل D.E بلابلاس</span>
+        <span id="badge-lec6" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <button data-tab="tab-lec78" onclick="switchTab('tab-lec78')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+        <span class="text-base">🚀</span>
+        <span class="flex-1 truncate">Lec 7-8: الرتبة الثانية و D</span>
+        <span id="badge-lec78" class="hidden text-emerald-400 text-xs">✓</span>
+      </button>
+      <div class="pt-2 mt-2 border-t border-slate-200 dark:border-borderbg">
+        <button data-tab="tab-quiz" onclick="switchTab('tab-quiz')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition">
+          <span class="text-base">📝</span>
+          <span class="flex-1 truncate">اختبر نفسك (16 سؤال)</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-slate-200 dark:border-borderbg text-[11px] text-center text-slate-500 dark:text-slate-400">
+      الجامعة التكنولوجية — المراجعة الشاملة
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="lg:mr-72 min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slatebg/90 backdrop-blur-md border-b border-slate-200 dark:border-borderbg px-4 py-3">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-cardbg border border-slate-200 dark:border-borderbg text-slate-700 dark:text-slate-200" aria-label="فتح القائمة">
+            ☰
+          </button>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
+              المراجعة الشاملة والمركزة — <span class="text-indigo-600 dark:text-cyan-400">Engineering Mathematics I</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              المرحلة الثانية | كلية هندسة الذكاء الاصطناعي — الجامعة التكنولوجية (الكسور الجزئية + Lec 1 إلى Lec 8)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <!-- Search Bar -->
+          <div class="relative flex-1 sm:w-64">
+            <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="ابحث عن قانون، مثال، طريقة..." class="w-full pl-8 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-cardbg border border-slate-200 dark:border-borderbg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-cyan-400 text-slate-900 dark:text-slate-100 placeholder-slate-400" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          </div>
+          <!-- Theme Toggle -->
+          <button id="themeToggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-cardbg border border-slate-200 dark:border-borderbg hover:border-indigo-400 transition text-sm" title="تبديل الوضع الليلي/النهاري">
+            <span id="themeIcon">☀️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: MASTER CHEAT SHEET -->
+      <!-- ===================================================================== -->
+      <section id="tab-cheatsheet" class="tab-panel space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-indigo-600/20 via-cyan-600/15 to-transparent p-5 rounded-2xl border border-indigo-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-indigo-700 dark:text-cyan-300">🗺️ خريطة المنهج وورقة القوانين الذهبية</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">دليل سريع قبل الامتحان: كيف تختار طريقة الحل + كل الجداول والقوانين الأساسية في مكان واحد.</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="cheatsheet" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Decision Guide -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 shadow-sm">
+          <h4 class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mb-3">🧭 كيف أعرف طريقة حل المعادلة التفاضلية؟ (Decision Guide)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+                  <th class="p-3 rounded-tr-xl border-b border-slate-200 dark:border-borderbg">الرتبة / الشكل</th>
+                  <th class="p-3 border-b border-slate-200 dark:border-borderbg">الصيغة المميزة</th>
+                  <th class="p-3 border-b border-slate-200 dark:border-borderbg">الطريقة المناسبة</th>
+                  <th class="p-3 rounded-tl-xl border-b border-slate-200 dark:border-borderbg">مفتاح الحل</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-borderbg">
+                <tr>
+                  <td class="p-3 font-bold">رتبة أولى (أبسط نوع)</td>
+                  <td class="p-3">$\frac{dy}{dx} = f(x)$</td>
+                  <td class="p-3 text-cyan-600 dark:text-cyan-400 font-bold">Direct Integration</td>
+                  <td class="p-3">تكامل مباشر للطرفين مع إضافة $+c$</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة أولى (حاصل ضرب)</td>
+                  <td class="p-3">$\frac{dy}{dx} = f(x)g(y)$</td>
+                  <td class="p-3 text-cyan-600 dark:text-cyan-400 font-bold">Separable</td>
+                  <td class="p-3">افصل $y$ مع $dy$ و $x$ مع $dx$ ثم كامل</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة أولى (تامة)</td>
+                  <td class="p-3">$M(x,y)dx + N(x,y)dy = 0$</td>
+                  <td class="p-3 text-cyan-600 dark:text-cyan-400 font-bold">Exact D.E.</td>
+                  <td class="p-3">اختبر $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$ ثم جد $F(x,y)=C$</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة أولى خطية</td>
+                  <td class="p-3">$\frac{dy}{dx} + P(x)y = Q(x)$</td>
+                  <td class="p-3 text-cyan-600 dark:text-cyan-400 font-bold">Integrating Factor</td>
+                  <td class="p-3">$IF = e^{\int P(x)dx}$ ثم $IF \cdot y = \int IF \cdot Q(x)dx$</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة أولى غير خطية</td>
+                  <td class="p-3">$\frac{dy}{dx} + P(x)y = Q(x)y^n$</td>
+                  <td class="p-3 text-cyan-600 dark:text-cyan-400 font-bold">Bernoulli ($n \neq 0,1$)</td>
+                  <td class="p-3">افرض $v = y^{1-n}$ تتحول لخطية: $v' + (1-n)Pv = (1-n)Q$</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">معادلات بشروط ابتدائية أو آنية</td>
+                  <td class="p-3">$y(0), y'(0)$ معطاة</td>
+                  <td class="p-3 text-emerald-600 dark:text-emerald-400 font-bold">Laplace Transform</td>
+                  <td class="p-3">حوّل إلى $s$-domain، جد $Y(s)$، ثم $\mathcal{L}^{-1}$</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة ثانية متجانسة</td>
+                  <td class="p-3">$ay'' + by' + cy = 0$</td>
+                  <td class="p-3 text-amber-600 dark:text-amber-400 font-bold">Auxiliary Equation</td>
+                  <td class="p-3">حل $aD^2+bD+c=0$ وطبق حالة الجذور (3 حالات)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">رتبة ثانية غير متجانسة</td>
+                  <td class="p-3">$ay'' + by' + cy = f(x)$</td>
+                  <td class="p-3 text-amber-600 dark:text-amber-400 font-bold">Undetermined Coeffs / D-Operator</td>
+                  <td class="p-3">$y_{GS} = y_H + y_P$ (فرضية من الجدول أو نظريات $D$ الثلاث)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Essential Laplace & Inverse Table -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 shadow-sm">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mb-3">⚡ جدول تحويل لابلاس ولابلاس العكسي الأساسي</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80">
+                  <th class="p-2.5 border-b border-slate-200 dark:border-borderbg">$f(t) = \mathcal{L}^{-1}\{F(s)\}$</th>
+                  <th class="p-2.5 border-b border-slate-200 dark:border-borderbg">$F(s) = \mathcal{L}\{f(t)\}$</th>
+                  <th class="p-2.5 border-b border-slate-200 dark:border-borderbg">$f(t) = \mathcal{L}^{-1}\{F(s)\}$</th>
+                  <th class="p-2.5 border-b border-slate-200 dark:border-borderbg">$F(s) = \mathcal{L}\{f(t)\}$</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-borderbg">
+                <tr>
+                  <td class="p-2.5">$1$</td><td class="p-2.5">$\dfrac{1}{s}$</td>
+                  <td class="p-2.5">$\sin(at)$</td><td class="p-2.5">$\dfrac{a}{s^2+a^2}$</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5">$a$</td><td class="p-2.5">$\dfrac{a}{s}$</td>
+                  <td class="p-2.5">$\cos(at)$</td><td class="p-2.5">$\dfrac{s}{s^2+a^2}$</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5">$t$</td><td class="p-2.5">$\dfrac{1}{s^2}$</td>
+                  <td class="p-2.5">$\sinh(at)$</td><td class="p-2.5">$\dfrac{a}{s^2-a^2}$</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5">$t^n \;(n=1,2,3,\dots)$</td><td class="p-2.5">$\dfrac{n!}{s^{n+1}}$</td>
+                  <td class="p-2.5">$\cosh(at)$</td><td class="p-2.5">$\dfrac{s}{s^2-a^2}$</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5">$e^{at}$</td><td class="p-2.5">$\dfrac{1}{s-a}$</td>
+                  <td class="p-2.5">$\dfrac{t^n}{n!}$</td><td class="p-2.5">$\dfrac{1}{s^{n+1}}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Laplace Properties & 2nd Order Quick Reference -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 shadow-sm">
+            <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400 mb-3">🔧 ملخص خصائص لابلاس (Lec 3–6)</h4>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>الخطية:</strong> $\mathcal{L}\{af(t)+bg(t)\} = aF(s)+bG(s)$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>الإزاحة (Shifting):</strong> $\mathcal{L}\{e^{at}f(t)\} = F(s-a)$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>الضرب في $t^n$:</strong> $\mathcal{L}\{t^n f(t)\} = (-1)^n \dfrac{d^n}{ds^n}F(s)$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>القسمة على $t$:</strong> $\mathcal{L}\left\{\dfrac{f(t)}{t}\right\} = \int_s^\infty F(s)\,ds$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>التكامل:</strong> $\mathcal{L}\left\{\int_0^t f(u)\,du\right\} = \dfrac{F(s)}{s}$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>الالتفاف (Convolution):</strong> $\mathcal{L}^{-1}\{F(s)G(s)\} = \int_0^t f(\theta)g(t-\theta)\,d\theta$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>المشتقات:</strong> $\mathcal{L}\{y'\} = sY(s)-y(0)$ ، $\mathcal{L}\{y''\} = s^2Y(s)-sy(0)-y'(0)$</li>
+            </ul>
+          </div>
+
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 shadow-sm">
+            <h4 class="text-base font-extrabold text-amber-600 dark:text-amber-400 mb-3">🚀 ملخص الرتبة الثانية و D-Operator (Lec 7–8)</h4>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>جذور حقيقية مختلفة ($\alpha \neq \beta$):</strong> $y = Ae^{\alpha x} + Be^{\beta x}$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>جذور حقيقية متساوية ($\alpha = \beta$):</strong> $y = (A+Bx)e^{\alpha x}$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>جذور مركبة ($\alpha \pm j\beta$):</strong> $y = e^{\alpha x}(A\cos\beta x + B\sin\beta x)$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>نظرية I:</strong> $F(D)\{e^{ax}\} = e^{ax}F(a)$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>نظرية II:</strong> $F(D)\{e^{ax}V\} = e^{ax}F(D+a)\{V\}$</li>
+              <li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60"><strong>نظرية III:</strong> $F(D^2)\{\sin ax / \cos ax\} = F(-a^2)\{\sin ax / \cos ax\}$ <span class="text-amber-500 font-bold">(لـ $D^2$ فقط!)</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Unit Circle SVG + Exponential Limits -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="flex flex-col items-center">
+            <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 mb-2">⭕ دائرة الوحدة $(\cos\theta, \sin\theta)$ — من نهاية Lec 1</h4>
+            <svg viewBox="0 0 260 260" class="w-56 h-56">
+              <!-- Axes -->
+              <line x1="20" y1="130" x2="240" y2="130" stroke="currentColor" class="text-slate-400 dark:text-slate-500" stroke-width="1.5" />
+              <line x1="130" y1="20" x2="130" y2="240" stroke="currentColor" class="text-slate-400 dark:text-slate-500" stroke-width="1.5" />
+              <!-- Circle -->
+              <circle cx="130" cy="130" r="72" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+              <!-- Points -->
+              <circle cx="202" cy="130" r="5" fill="#10b981" />
+              <circle cx="130" cy="58" r="5" fill="#6366f1" />
+              <circle cx="58" cy="130" r="5" fill="#f59e0b" />
+              <circle cx="130" cy="202" r="5" fill="#ec4899" />
+              <!-- Labels -->
+              <text x="208" y="122" font-size="11" font-weight="bold" fill="#10b981">(1, 0)</text>
+              <text x="208" y="144" font-size="10" fill="currentColor">0°, 360°</text>
+              <text x="112" y="42" font-size="11" font-weight="bold" fill="#6366f1">(0, 1)</text>
+              <text x="138" y="54" font-size="10" fill="currentColor">90°</text>
+              <text x="6" y="122" font-size="11" font-weight="bold" fill="#f59e0b">(-1, 0)</text>
+              <text x="22" y="144" font-size="10" fill="currentColor">180°</text>
+              <text x="110" y="224" font-size="11" font-weight="bold" fill="#ec4899">(0, -1)</text>
+              <text x="138" y="212" font-size="10" fill="currentColor">270°</text>
+            </svg>
+          </div>
+          <div class="space-y-3">
+            <h4 class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">📌 أساسيات أسية ومثلثية مهمة للامتحان</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$e^0 = 1, \quad e^{\infty} = \infty, \quad e^{-\infty} = 0, \quad e^{at}\cdot e^{-st} = e^{-(s-a)t}$$
+            </div>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\sinh(at) = \frac{e^{at} - e^{-at}}{2}, \qquad \cosh(at) = \frac{e^{at} + e^{-at}}{2}$$
+            </div>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+              <strong>⚠️ تنبيه امتحاني:</strong> تذكّر دائماً أن $\cos(\pi) = -1$ و $\sin(\pi) = 0$ و $\cos(0)=1$ و $\sin(0)=0$؛ ستحتاجها بكثرة عند إيجاد ثابت التكامل $c$ من الشروط الابتدائية!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: PARTIAL FRACTION DECOMPOSITION -->
+      <!-- ===================================================================== -->
+      <section id="tab-partial" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-indigo-600/20 via-purple-600/15 to-transparent p-5 rounded-2xl border border-indigo-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">🧩 الكسور الجزئية (Partial Fraction Decomposition)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">الأساس الأهم لحل تكاملات الرتبة الأولى ولتحويل لابلاس العكسي — جميع الحالات الـ 5 + التمارين الـ 4 محلولة.</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="partial" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Definitions -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-cyan-600 dark:text-cyan-400">📖 التعاريف الأساسية</h4>
+          <ul class="list-disc list-inside space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+            <li><strong>الكسر الجبري (Algebraic / Partial Fraction):</strong> كسر يكون فيه البسط والمقام كثيرتي حدود (Polynomials)، مثل $5x^4 + 6x^3 + 7x + 4$.</li>
+            <li><strong>درجة كثيرة الحدود (Degree):</strong> أعلى أس للمتغير $x$ (في المثال السابق الدرجة هي 4).</li>
+            <li><strong>المعامل (Coefficient):</strong> الرقم المضروب في كل حد (معامل $x^4$ هو 5، ومعامل $x^3$ هو 6).</li>
+            <li><strong>الكسر الفعلي (Proper Fraction):</strong> درجة البسط <strong>أقل</strong> من درجة المقام ($\deg(\text{num}) < \deg(\text{den})$).</li>
+            <li><strong>الكسر غير الفعلي (Improper Fraction):</strong> درجة البسط <strong>أكبر أو تساوي</strong> درجة المقام ($\deg(\text{num}) \ge \deg(\text{den})$).</li>
+          </ul>
+        </div>
+
+        <!-- All 5 Cases -->
+        <div class="space-y-4">
+          <!-- Case 1 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Case 1: Distinct Linear Factors</span>
+            <h4 class="text-base font-extrabold">الحالة 1: عوامل خطية مختلفة في المقام</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300">لكل عامل خطي غير مكرر $(ax+b)$ نضع ثابتاً واحداً في البسط. <strong>مثال 1:</strong> حلّل $\frac{x+7}{x^2-x-6}$.</p>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\frac{x+7}{(x-3)(x+2)} = \frac{A}{x-3} + \frac{B}{x+2} \implies x+7 = A(x+2) + B(x-3)$$
+              $$\text{At } x=-2: \; 5 = -5B \Rightarrow B=-1, \qquad \text{At } x=3: \; 10 = 5A \Rightarrow A=2$$
+              $$\therefore \frac{x+7}{x^2-x-6} = \frac{2}{x-3} - \frac{1}{x+2}$$
+            </div>
+          </div>
+
+          <!-- Case 2 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Case 2: Repeated Linear Factors</span>
+            <h4 class="text-base font-extrabold">الحالة 2: عوامل خطية مكررة في المقام</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300">للعامل $(x-1)^2$ نضع كسراً للأس 1 وكسراً للأس 2. <strong>مثال 2:</strong> $\frac{3x+1}{(x-1)^2(x+2)}$.</p>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\frac{3x+1}{(x-1)^2(x+2)} = \frac{A}{x-1} + \frac{B}{(x-1)^2} + \frac{C}{x+2}$$
+              $$3x+1 = A(x-1)(x+2) + B(x+2) + C(x-1)^2$$
+              $$x=1 \Rightarrow 4=3B \Rightarrow B=\frac{4}{3}, \qquad x=-2 \Rightarrow -5=9C \Rightarrow C=-\frac{5}{9}$$
+              $$\text{Equating } x^2 \text{ coeff: } 0 = A+C \Rightarrow A = -C = \frac{5}{9}$$
+              $$\therefore \frac{3x+1}{(x-1)^2(x+2)} = \frac{5}{9(x-1)} + \frac{4}{3(x-1)^2} - \frac{5}{9(x+2)}$$
+            </div>
+          </div>
+
+          <!-- Case 3 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Case 3: Distinct Irreducible Quadratic Factor</span>
+            <h4 class="text-base font-extrabold">الحالة 3: عامل تربيعي لا يتحلل في المقام</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300">للعامل التربيعي غير القابل للتحليل نضع بسطاً خطياً $Ax+B$. <strong>مثال 3:</strong> $\frac{5x}{(x^2+x+1)(x-2)}$.</p>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\frac{5x}{(x^2+x+1)(x-2)} = \frac{Ax+B}{x^2+x+1} + \frac{C}{x-2} \implies 5x = (Ax+B)(x-2) + C(x^2+x+1)$$
+              $$x=2 \Rightarrow 10 = 7C \Rightarrow C=\frac{10}{7}$$
+              $$x^2\text{: } A+C=0 \Rightarrow A=-\frac{10}{7}, \qquad \text{Const: } -2B+C=0 \Rightarrow B=\frac{5}{7}$$
+              $$\therefore \frac{5x}{(x^2+x+1)(x-2)} = \frac{-10x+5}{7(x^2+x+1)} + \frac{10}{7(x-2)}$$
+            </div>
+          </div>
+
+          <!-- Case 4 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Case 4: Repeated Quadratic Factors</span>
+            <h4 class="text-base font-extrabold">الحالة 4: عوامل تربيعية مكررة في المقام</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300"><strong>مثال 4:</strong> $\frac{8x^3+13x}{(x^2+2)^2}$.</p>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\frac{8x^3+13x}{(x^2+2)^2} = \frac{Ax+B}{x^2+2} + \frac{Cx+D}{(x^2+2)^2}$$
+              $$8x^3+13x = Ax^3 + Bx^2 + (2A+C)x + (2B+D)$$
+              $$A=8, \; B=0, \; 2(8)+C=13 \Rightarrow C=-3, \; 2(0)+D=0 \Rightarrow D=0$$
+              $$\therefore \frac{8x^3+13x}{(x^2+2)^2} = \frac{8x}{x^2+2} - \frac{3x}{(x^2+2)^2}$$
+            </div>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+              <strong>⚠️ تنبيه امتحاني (تصحيح خطأ مطبعي في السلايد):</strong> في السلايد 9 كُتب الناتج النهائي $\frac{-3}{(x^2+2)^2}$ نسياناً لـ $x$، ولكن لأن $C=-3$ و $D=0$ فالبسط هو $Cx+D = -3x$ الصحيح!
+            </div>
+          </div>
+
+          <!-- Case 5 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Case 5: Improper Fractions</span>
+            <h4 class="text-base font-extrabold">الحالة 5: الكسور غير الفعلية ($n \ge d$)</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-300">نضيف كثيرة حدود من الدرجة $n - d$ قبل الكسور الجزئية (أو نستخدم القسمة الطويلة).</p>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+              $$\text{Ex 5a } (n=2, d=1 \Rightarrow n-d=1): \quad \frac{3x^2+2x}{x+1} = Ax+B+\frac{C}{x+1} = 3x - 1 + \frac{1}{x+1}$$
+              $$\text{Ex 5b } (n=2, d=2 \Rightarrow n-d=0): \quad \frac{x^2+2x+1}{x^2+x+1} = A+\frac{Bx+C}{x^2+x+1} = 1 + \frac{x}{x^2+x+1}$$
+            </div>
+          </div>
+        </div>
+
+        <!-- Partial Fractions Exercises -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-4">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">✍️ تمارين الكسور الجزئية (Slide 12 — جميع الـ 4 تمارين محلولة)</h4>
+
+          <!-- Ex 1 -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-right font-bold text-sm">
+              <span>1) حلّل إلى كسور جزئية: $\dfrac{2x-1}{(x+2)(x-3)}$</span>
+              <span class="text-xs text-cyan-600 dark:text-cyan-400 shrink-0 mr-2">إظهار الحل خطوة بخطوة ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-sm space-y-2">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\frac{2x-1}{(x+2)(x-3)} = \frac{A}{x+2} + \frac{B}{x-3} \implies 2x-1 = A(x-3) + B(x+2)$$
+                $$x=-2 \Rightarrow -5 = -5A \Rightarrow A=1, \qquad x=3 \Rightarrow 5 = 5B \Rightarrow B=1$$
+                $$\therefore \frac{2x-1}{(x+2)(x-3)} = \frac{1}{x+2} + \frac{1}{x-3}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Ex 2 -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-right font-bold text-sm">
+              <span>2) حلّل إلى كسور جزئية: $\dfrac{x}{(x-3)^2(2x+1)}$</span>
+              <span class="text-xs text-cyan-600 dark:text-cyan-400 shrink-0 mr-2">إظهار الحل خطوة بخطوة ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-sm space-y-2">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\frac{x}{(x-3)^2(2x+1)} = \frac{A}{x-3} + \frac{B}{(x-3)^2} + \frac{C}{2x+1}$$
+                $$x = A(x-3)(2x+1) + B(2x+1) + C(x-3)^2$$
+                $$x=3 \Rightarrow 3 = 7B \Rightarrow B=\frac{3}{7}, \qquad x=-\frac{1}{2} \Rightarrow -\frac{1}{2} = \frac{49}{4}C \Rightarrow C=-\frac{2}{49}$$
+                $$\text{Coeff of } x^2\text{: } 0 = 2A + C \Rightarrow A = -\frac{C}{2} = \frac{1}{49}$$
+                $$\therefore \frac{1}{49(x-3)} + \frac{3}{7(x-3)^2} - \frac{2}{49(2x+1)}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Ex 3 -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-right font-bold text-sm">
+              <span>3) حلّل إلى كسور جزئية: $\dfrac{x^2-3x-7}{(x^2+x+2)(2x-1)}$</span>
+              <span class="text-xs text-cyan-600 dark:text-cyan-400 shrink-0 mr-2">إظهار الحل خطوة بخطوة ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-sm space-y-2">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\frac{x^2-3x-7}{(x^2+x+2)(2x-1)} = \frac{Ax+B}{x^2+x+2} + \frac{C}{2x-1}$$
+                $$x^2-3x-7 = (Ax+B)(2x-1) + C(x^2+x+2)$$
+                $$x=\frac{1}{2} \Rightarrow \frac{1}{4}-\frac{3}{2}-7 = C\left(\frac{1}{4}+\frac{1}{2}+2\right) \Rightarrow -\frac{33}{4} = \frac{11}{4}C \Rightarrow C=-3$$
+                $$x^2\text{: } 1=2A+C \Rightarrow A=2, \qquad \text{Const: } -7=-B+2C \Rightarrow B=1$$
+                $$\therefore \frac{2x+1}{x^2+x+2} - \frac{3}{2x-1}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Ex 4 -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-right font-bold text-sm">
+              <span>4) حلّل (كسر غير فعلي): $\dfrac{x^4+2x^3-2x^2+4x-1}{x^2+2x-3}$</span>
+              <span class="text-xs text-cyan-600 dark:text-cyan-400 shrink-0 mr-2">إظهار الحل خطوة بخطوة ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-sm space-y-2">
+              <p>بما أن درجة البسط 4 والمقام 2، نقسم أولاً قسمة طويلة:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\frac{x^4+2x^3-2x^2+4x-1}{x^2+2x-3} = (x^2+1) + \frac{2x+2}{(x-1)(x+3)}$$
+                $$\frac{2x+2}{(x-1)(x+3)} = \frac{A}{x-1} + \frac{B}{x+3} \implies A=1, \; B=1$$
+                $$\therefore x^2 + 1 + \frac{1}{x-1} + \frac{1}{x+3}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: LECTURE 1 — 1ST ORDER D.E. -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec1" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-cyan-600/20 via-blue-600/15 to-transparent p-5 rounded-2xl border border-cyan-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-cyan-700 dark:text-cyan-300">📘 المحاضرة 1 — المعادلات التفاضلية من الرتبة الأولى</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">المفاهيم الأساسية + الطرق الخمس (Direct, Separable, Exact, Integrating Factor, Bernoulli) + Sheet 1 كامل.</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec1" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Basic Concepts -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">1️⃣ المفاهيم الأساسية والنمذجة الرياضية</h4>
+          <ul class="list-disc list-inside space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+            <li><strong>النمذجة الرياضية (Mathematical Modeling):</strong> صياغة مشكلة هندسية/فيزيائية كمعادلة رياضية ثم حلها وتفسير النتائج فيزيائياً.</li>
+            <li><strong>المعادلات الجبرية:</strong> خطية ($2x+3y=10$)، تربيعية ($3x^2+5x+7=0$)، جذرية ($\sqrt{5x^2+4x}-3=0$).</li>
+            <li><strong>المعادلة التفاضلية (D.E.):</strong> معادلة تحتوي على مشتقة واحدة أو أكثر. لها 3 صيغ: صيغة المشتقة ($y'-y=0$)، الصيغة التفاضلية ($\frac{d^2y}{dx^2}-\frac{dy}{dx}=0$)، وصيغة المؤثر التفاضلي ($D^2y-Dy=0$).</li>
+            <li>في $\frac{d^2y}{dx^2}-\frac{dy}{dx}=0$: المتغير $y$ هو <strong>المتغير التابع (Dependent)</strong>، و $x$ هو <strong>المتغير المستقل (Independent)</strong>.</li>
+            <li><strong>ODE vs PDE:</strong> العادية (ODE) تحتوي مشتقات عادية $\frac{dy}{dx}$، والجزئية (PDE) تحتوي مشتقات جزئية $\frac{\partial u}{\partial x}$.</li>
+            <li><strong>رتبة المعادلة (Order):</strong> هي رتبة أعلى مشتقة في المعادلة.</li>
+          </ul>
+        </div>
+
+        <!-- Method (a): Direct Integration -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">a) طريقة التكامل المباشر (Direct Integration): $\frac{dy}{dx} = f(x)$</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">نكامل الطرفين للحصول على <strong>الحل العام (General Solution)</strong> الذي يحتوي على $c$ (عائلة منحنيات كما في Ex 2: $y=\frac{1}{3}x^3+c$)، وعند تعويض الشرط الابتدائي نحصل على <strong>الحل الخاص (Particular Solution)</strong>.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $e^x\frac{dy}{dx}=4, \; y(0)=3$<br/>
+              $y = \int 4e^{-x}dx = -4e^{-x}+c \xrightarrow{y(0)=3} c=7 \Rightarrow y=-4e^{-x}+7$
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 3:</strong> $y'=x, \; y(1)=2$<br/>
+              $y = \frac{1}{2}x^2+c \xrightarrow{y(1)=2} c=\frac{3}{2} \Rightarrow y=\frac{1}{2}x^2+\frac{3}{2}$
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 5:</strong> $y'=x^2-\pi\cos x, \; y(0)=1$<br/>
+              $y = \frac{1}{3}x^3-\pi\sin x + 1$
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 6:</strong> $y'=7x^2+\sin x$<br/>
+              $y = \frac{7}{3}x^3 - \cos x + c$
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm">
+            <strong>Ex 4 (مهم — يستخدم الكسور الجزئية):</strong> $y' = \frac{3}{x^3+x}, \; y(1)=0$
+            <div class="math-block bg-white dark:bg-slate-900/70">
+              $$\frac{3}{x(x^2+1)} = \frac{3}{x} - \frac{3x}{x^2+1} \implies y = 3\ln x - \frac{3}{2}\ln(x^2+1) + c$$
+              $$y(1)=0 \implies c = \frac{3}{2}\ln 2 \implies y = 3\ln x - \frac{3}{2}\ln(x^2+1) + \frac{3}{2}\ln 2$$
+            </div>
+          </div>
+        </div>
+
+        <!-- Method (b): Separable -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">b) طريقة فصل المتغيرات (Separable Method): $\frac{dy}{dx} = f(x)g(y)$</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $\frac{dy}{dx} = xy^2$<br/>
+              $$\int y^{-2}dy = \int x\,dx \Rightarrow -\frac{1}{y} = \frac{1}{2}x^2+c \Rightarrow y = \frac{-1}{\frac{1}{2}x^2+c}$$
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 2:</strong> $\frac{\sin x}{1+y}\frac{dy}{dx} = \cos x$<br/>
+              $$\int \frac{dy}{1+y} = \int \frac{\cos x}{\sin x}dx \Rightarrow \ln(1+y)=\ln(\sin x)+\ln A \Rightarrow y = A\sin x - 1$$
+            </div>
+          </div>
+        </div>
+
+        <!-- Method (c): Exact -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">c) المعادلة التفاضلية التامة (Exact D.E.): $M(x,y)dx + N(x,y)dy = 0$</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">شرط التمام: $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. ثم نجد $F(x,y) = \int M\,dx + g(y)$، نشتقها بالنسبة لـ $y$ ونساويها بـ $N$ لإيجاد $g(y)$، والحل العام $F(x,y)=C$.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $(2x+3y)dx+(3x+4y)dy=0$<br/>
+              $M_y = N_x = 3$ (تامة). $F = x^2+3xy+g(y) \Rightarrow F_y = 3x+g'(y)=3x+4y \Rightarrow g(y)=2y^2$.<br/>
+              <strong>الحل:</strong> $x^2+3xy+2y^2 = C$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 2:</strong> $(3x^2+2y)dx+2x\,dy=0$<br/>
+              $M_y = N_x = 2$ (تامة). $F = x^3+2xy+g(y) \Rightarrow F_y = 2x+g'(y)=2x \Rightarrow g'(y)=0$.<br/>
+              <strong>الحل:</strong> $x^3+2xy = C$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Method (d): Integrating Factor -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-4">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">d) عامل التكامل (Integrating Factor): $\frac{dy}{dx} + P(x)y = Q(x)$</h4>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$IF = e^{\int P(x)\,dx}, \qquad \frac{d}{dx}(IF \cdot y) = IF \cdot Q(x) \implies IF \cdot y = \int IF \cdot Q(x)\,dx$$
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $\cos x\,y' + \sin x\,y = 1, \; y(\pi)=2$<br/>
+              نقسم على $\cos x$: $y'+\tan x\,y=\sec x \Rightarrow IF=\sec x$.<br/>
+              $\sec x\cdot y = \int \sec^2 x\,dx = \tan x + c \Rightarrow y = \sin x + c\cos x \xrightarrow{y(\pi)=2} c=-2 \Rightarrow y=\sin x - 2\cos x$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 2:</strong> $y'+3y=e^{-3x} \Rightarrow IF=e^{3x}$<br/>
+              $e^{3x}y = \int 1\,dx = x+c \Rightarrow y = e^{-3x}(x+c)$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 3:</strong> $y'+\frac{1}{x}y=\sin x \Rightarrow IF=e^{\ln x}=x$<br/>
+              $xy = \int x\sin x\,dx = -x\cos x+\sin x+c \Rightarrow y = -\cos x+\frac{1}{x}\sin x+\frac{c}{x}$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 4:</strong> $2y'+4y=6x^2, \; y(0)=6 \Rightarrow y'+2y=3x^2, \; IF=e^{2x}$<br/>
+              بالتجزئة مرتين: $y = \frac{3}{2}x^2-\frac{3}{2}x+\frac{3}{4}+ce^{-2x}$ (وعند $y(0)=6 \Rightarrow c=\frac{21}{4}$).
+            </div>
+          </div>
+
+          <!-- Sheet 1 Exercises -->
+          <h5 class="font-extrabold text-emerald-600 dark:text-emerald-400 pt-2">✍️ تمارين Sheet no. 1 (جميع التمارين الـ 6 محلولة)</h5>
+          <div class="space-y-2">
+            <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/60 text-right font-bold text-xs sm:text-sm">
+                <span>1) $y'+y=x, \; y(0)=2$ &nbsp;|&nbsp; 2) $y'+y=e^{-x}, \; y(0)=1$</span>
+                <span class="text-cyan-600 dark:text-cyan-400">الحل ▼</span>
+              </button>
+              <div class="accordion-content p-3.5 text-xs sm:text-sm space-y-2">
+                <p><strong>1)</strong> $IF=e^x \Rightarrow e^x y = \int x e^x dx = (x-1)e^x+C \Rightarrow y=(x-1)+Ce^{-x}$. عند $y(0)=2 \Rightarrow C=3 \Rightarrow y=(x-1)+3e^{-x}$.</p>
+                <p><strong>2)</strong> $IF=e^x \Rightarrow e^x y = \int 1\,dx = x+C \Rightarrow y=e^{-x}(x+C)$. عند $y(0)=1 \Rightarrow C=1 \Rightarrow y=e^{-x}(x+1)$.</p>
+              </div>
+            </div>
+            <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/60 text-right font-bold text-xs sm:text-sm">
+                <span>3) $xy'+2y=10x^2, \; y(1)=3$ &nbsp;|&nbsp; 4) $xy'-y=x^2, \; y(1)=3$</span>
+                <span class="text-cyan-600 dark:text-cyan-400">الحل ▼</span>
+              </button>
+              <div class="accordion-content p-3.5 text-xs sm:text-sm space-y-2">
+                <p><strong>3)</strong> $y'+\frac{2}{x}y=10x \Rightarrow IF=x^2 \Rightarrow x^2y=\int 10x^3dx=\frac{5}{2}x^4+C \Rightarrow y=\frac{5}{2}x^2+\frac{C}{x^2}$. عند $y(1)=3 \Rightarrow C=\frac{1}{2} \Rightarrow y=\frac{1}{2}(5x^2+\frac{1}{x^2})$.</p>
+                <p><strong>4)</strong> $y'-\frac{1}{x}y=x \Rightarrow IF=x^{-1} \Rightarrow \frac{y}{x}=\int 1\,dx=x+C \Rightarrow y=x^2+Cx$. عند $y(1)=3 \Rightarrow C=2 \Rightarrow y=x^2+2x$.</p>
+              </div>
+            </div>
+            <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/60 text-right font-bold text-xs sm:text-sm">
+                <span>5) $xy'-2y=x^4\sin x$ &nbsp;|&nbsp; 6) $xy'-2y=x^2$</span>
+                <span class="text-cyan-600 dark:text-cyan-400">الحل ▼</span>
+              </button>
+              <div class="accordion-content p-3.5 text-xs sm:text-sm space-y-2">
+                <p><strong>5)</strong> $y'-\frac{2}{x}y=x^3\sin x \Rightarrow IF=x^{-2} \Rightarrow x^{-2}y = \int x\sin x\,dx = -x\cos x+\sin x+C \Rightarrow y=-x^3\cos x+x^2\sin x+Cx^2$.</p>
+                <p><strong>6)</strong> $y'-\frac{2}{x}y=x \Rightarrow IF=x^{-2} \Rightarrow x^{-2}y = \int \frac{1}{x}dx = \ln x+C \Rightarrow y=x^2\ln x+Cx^2$.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Method (e): Bernoulli -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">e) معادلة برنولي (Bernoulli Equation): $\frac{dy}{dx} + P(x)y = Q(x)y^n \;(n \neq 0,1)$</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">معادلة غير خطية بسبب $y^n$. نحوّلها لخطية بالفرض $v = y^{1-n}$ فتصبح: $\frac{dv}{dx} + (1-n)P(x)v = (1-n)Q(x)$ ثم نحلها بـ $IF = e^{\int(1-n)P(x)dx}$ ونعيد $y = v^{\frac{1}{1-n}}$.</p>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$\text{Ex 1: } \frac{dy}{dx}+2y=3y^2 \implies n=2, \; v=y^{-1}=\frac{1}{y}$$
+            $$\frac{dv}{dx} - 2v = -3 \implies IF = e^{-2x} \implies v e^{-2x} = \frac{3}{2}e^{-2x}+C \implies v = \frac{3}{2}+Ce^{2x}$$
+            $$\therefore y = \frac{1}{\frac{3}{2} + Ce^{2x}}$$
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: LECTURE 2 — LAPLACE DEFINITION & PROOFS -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec2" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-emerald-600/20 via-teal-600/15 to-transparent p-5 rounded-2xl border border-emerald-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">⚡ المحاضرة 2 — تعريف تحويل لابلاس والاشتقاقات السبعة</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">مخطط الحل، التعريف التكاملي، وجميع الإثباتات الـ 7 المطلوبة في الامتحان.</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec2" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Flowchart & Definition -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-4">
+          <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">🔄 لماذا نستخدم تحويل لابلاس؟</h4>
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+            <span class="px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Differential Equation</span>
+            <span>⬅️</span>
+            <span class="px-3 py-2 rounded-xl bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">Laplace Transform</span>
+            <span>⬅️</span>
+            <span class="px-3 py-2 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300">Algebraic Equation</span>
+            <span>⬅️</span>
+            <span class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300">Solve Algebraically</span>
+            <span>⬅️</span>
+            <span class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Inverse Laplace $\to$ Solution</span>
+          </div>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$\mathcal{L}\{f(t)\} = F(s) = \int_0^\infty e^{-st} f(t)\,dt, \qquad (s > 0)$$
+          </div>
+        </div>
+
+        <!-- All 7 Proofs -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">📜 جميع الإثباتات الـ 7 (اضغط لإظهار الخطوات)</h4>
+
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>1) أثبت أن $\mathcal{L}\{1\} = \dfrac{1}{s} \; (s>0)$</span>
+              <span class="text-xs text-cyan-500">إظهار الإثبات ▼</span>
+            </button>
+            <div class="accordion-content p-4">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\mathcal{L}\{1\} = \lim_{P\to\infty}\int_0^P e^{-st}\,dt = \lim_{P\to\infty}\left[\frac{e^{-st}}{-s}\right]_0^P = \lim_{P\to\infty}\left(\frac{e^{-sP}}{-s} - \frac{1}{-s}\right) = 0 + \frac{1}{s} = \frac{1}{s}$$
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>2) أثبت أن $\mathcal{L}\{t\} = \dfrac{1}{s^2} \; (s>0)$ (بالتجزئة)</span>
+              <span class="text-xs text-cyan-500">إظهار الإثبات ▼</span>
+            </button>
+            <div class="accordion-content p-4">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\text{Let } u=t \Rightarrow du=dt, \quad dv=e^{-st}dt \Rightarrow v=\frac{e^{-st}}{-s}$$
+                $$\mathcal{L}\{t\} = \lim_{P\to\infty}\left[t\frac{e^{-st}}{-s} - \frac{e^{-st}}{s^2}\right]_0^P = \lim_{P\to\infty}\left(P\frac{e^{-sP}}{-s} - \frac{e^{-sP}}{s^2} + \frac{1}{s^2}\right) = \frac{1}{s^2}$$
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>3) أثبت أن $\mathcal{L}\{e^{at}\} = \dfrac{1}{s-a} \; (s>a)$</span>
+              <span class="text-xs text-cyan-500">إظهار الإثبات ▼</span>
+            </button>
+            <div class="accordion-content p-4">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\mathcal{L}\{e^{at}\} = \lim_{P\to\infty}\int_0^P e^{-(s-a)t}\,dt = \lim_{P\to\infty}\left[\frac{e^{-(s-a)t}}{-(s-a)}\right]_0^P = \lim_{P\to\infty}\frac{1 - e^{-(s-a)P}}{s-a} = \frac{1}{s-a}$$
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>4) أثبت أن $\mathcal{L}\{\sin at\} = \dfrac{a}{s^2+a^2}$ و 5) $\mathcal{L}\{\cos at\} = \dfrac{s}{s^2+a^2}$</span>
+              <span class="text-xs text-cyan-500">إظهار الإثبات ▼</span>
+            </button>
+            <div class="accordion-content p-4 space-y-2">
+              <p class="text-xs text-slate-600 dark:text-slate-300">نستخدم خاصية التكامل بوضع $\alpha=-s$ و $\beta=a$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\int e^{\alpha t}\sin\beta t\,dt = \frac{e^{\alpha t}(\alpha\sin\beta t - \beta\cos\beta t)}{\alpha^2+\beta^2} \implies \left[\frac{e^{-st}(-s\sin at - a\cos at)}{s^2+a^2}\right]_0^\infty = 0 - \frac{-a}{s^2+a^2} = \frac{a}{s^2+a^2}$$
+                $$\int e^{\alpha t}\cos\beta t\,dt = \frac{e^{\alpha t}(\alpha\cos\beta t + \beta\sin\beta t)}{\alpha^2+\beta^2} \implies \left[\frac{e^{-st}(-s\cos at + a\sin at)}{s^2+a^2}\right]_0^\infty = 0 - \frac{-s}{s^2+a^2} = \frac{s}{s^2+a^2}$$
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>6) أثبت أن $\mathcal{L}\{\sinh at\} = \dfrac{a}{s^2-a^2}$ و 7) $\mathcal{L}\{\cosh at\} = \dfrac{s}{s^2-a^2}$</span>
+              <span class="text-xs text-cyan-500">إظهار الإثبات ▼</span>
+            </button>
+            <div class="accordion-content p-4">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$\mathcal{L}\{\sinh at\} = \frac{1}{2}\left(\mathcal{L}\{e^{at}\} - \mathcal{L}\{e^{-at}\}\right) = \frac{1}{2}\left(\frac{1}{s-a} - \frac{1}{s+a}\right) = \frac{a}{s^2-a^2}$$
+                $$\mathcal{L}\{\cosh at\} = \frac{1}{2}\left(\mathcal{L}\{e^{at}\} + \mathcal{L}\{e^{-at}\}\right) = \frac{1}{2}\left(\frac{1}{s-a} + \frac{1}{s+a}\right) = \frac{s}{s^2-a^2}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 5: LECTURE 3-4 — LAPLACE PROPERTIES -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec34" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-amber-600/20 via-orange-600/15 to-transparent p-5 rounded-2xl border border-amber-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-amber-700 dark:text-amber-300">🔧 المحاضرة 3-4 — خصائص تحويل لابلاس</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">الخصائص الأربعة (Linearity, Shifting, $\times t^n$, $\div t$) مع جميع الإثباتات والأمثلة و Sheet 2 Part A.</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec34" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Prop 1 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-indigo-600 dark:text-indigo-400">1) خاصية الخطية (Linearity)</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}\{af(t)+bg(t)\} = aF(s) + bG(s)$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}\{5e^t\} = \frac{5}{s-1}$ &nbsp;|&nbsp; <strong>Ex 2:</strong> $\mathcal{L}\{t^2+5t\} = \frac{2}{s^3}+\frac{5}{s^2} = \frac{2+5s}{s^3}$.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>الإثبات:</strong> من خطية التكامل $\int_0^\infty e^{-st}(af+bg)dt = a\int_0^\infty e^{-st}f\,dt + b\int_0^\infty e^{-st}g\,dt$.</p>
+          </div>
+
+          <!-- Prop 2 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-indigo-600 dark:text-indigo-400">2) خاصية الإزاحة (Shifting)</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}\{e^{at}f(t)\} = F(s-a)$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}\{t^3e^t\} = \frac{6}{(s-1)^4}$<br/>
+            <strong>Ex 2:</strong> $\mathcal{L}\{\sin 2t \cdot e^{-3t}\} = \frac{2}{(s+3)^2+4} = \frac{2}{s^2+6s+13}$<br/>
+            <strong>Ex 3:</strong> $\mathcal{L}\{\sinh 2t\cos\sqrt{3}t\} = \frac{1}{2}\left[\frac{s-2}{(s-2)^2+3} - \frac{s+2}{(s+2)^2+3}\right]$.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>الإثبات:</strong> $\int_0^\infty e^{-st}e^{at}f(t)dt = \int_0^\infty e^{-(s-a)t}f(t)dt = F(s-a)$.</p>
+          </div>
+
+          <!-- Prop 3 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-indigo-600 dark:text-indigo-400">3) الضرب في $t$ و $t^n$</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}\{t^n f(t)\} = (-1)^n \frac{d^n}{ds^n}F(s)$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}\{t\sinh 2t\} = -\frac{d}{ds}\left(\frac{2}{s^2-4}\right) = \frac{4s}{(s^2-4)^2}$.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>الإثبات:</strong> باشتقاق $F(s)=\int_0^\infty e^{-st}f(t)dt$ بالنسبة لـ $s$ ($n$ مرة) يظهر $(-1)^n t^n$ داخل التكامل.</p>
+          </div>
+
+          <!-- Prop 4 -->
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-indigo-600 dark:text-indigo-400">4) القسمة على $t$</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}\left\{\frac{f(t)}{t}\right\} = \int_s^\infty F(s)\,ds$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}\left\{\frac{\sin t}{t}\right\} = \int_s^\infty \frac{1}{s^2+1}ds = [\tan^{-1}s]_s^\infty = \frac{\pi}{2} - \tan^{-1}(s)$.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>الإثبات:</strong> نكامل $F(s)$ من $s$ إلى $\infty$ ونبدّل ترتيب التكاملين فيظهر $\frac{e^{-st}}{t}$.</p>
+          </div>
+        </div>
+
+        <!-- Sheet 2 Part A -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">✍️ Sheet no. 2: Exercises Part A (محلولة بالكامل)</h4>
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-sm">
+              <span>1) $\mathcal{L}\{te^{4t}\}$ &nbsp;|&nbsp; 2) $\mathcal{L}\{e^{-2t}\sin 5t\}$ &nbsp;|&nbsp; 3) $\mathcal{L}\{2t^2e^{-t}\cosh t\}$</span>
+              <span class="text-xs text-cyan-500">إظهار الحلول ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-xs sm:text-sm space-y-3">
+              <p><strong>1)</strong> $\mathcal{L}\{t\}=\frac{1}{s^2} \xrightarrow{\text{shift } a=4} \mathcal{L}\{te^{4t}\} = \dfrac{1}{(s-4)^2}$.</p>
+              <p><strong>2)</strong> $\mathcal{L}\{\sin 5t\}=\frac{5}{s^2+25} \xrightarrow{\text{shift } a=-2} \mathcal{L}\{e^{-2t}\sin 5t\} = \dfrac{5}{(s+2)^2+25}$.</p>
+              <p><strong>3) فكرة امتحانية ممتازة:</strong> نعوّض $\cosh t = \frac{e^t+e^{-t}}{2}$:</p>
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$2t^2 e^{-t}\left(\frac{e^t+e^{-t}}{2}\right) = t^2(1 + e^{-2t}) = t^2 + t^2 e^{-2t} \implies \mathcal{L} = \frac{2!}{s^3} + \frac{2!}{(s+2)^3} = \frac{2}{s^3} + \frac{2}{(s+2)^3}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 6: LECTURE 5 — INVERSE LAPLACE TRANSFORM -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec5" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-purple-600/20 via-pink-600/15 to-transparent p-5 rounded-2xl border border-purple-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-purple-700 dark:text-purple-300">🔄 المحاضرة 5 — تحويل لابلاس العكسي والالتفاف</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">الكسور الجزئية + إكمال المربع + Sheet 2 Part B + خاصية التكامل + نظرية الالتفاف (Convolution).</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec5" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Direct & Partial Fractions -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">1) أمثلة مباشرة وبالكسور الجزئية</h4>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><strong>Ex 1:</strong> (a) $\mathcal{L}^{-1}\{\frac{6}{s^4}\} = t^3$ &nbsp;|&nbsp; (b) $\mathcal{L}^{-1}\{\frac{s}{s^2+2}\} = \cos\sqrt{2}t$.</li>
+            <li><strong>Ex 2:</strong> $\mathcal{L}^{-1}\left\{\frac{3s}{s^2+5s+6}\right\} = \mathcal{L}^{-1}\left\{\frac{9}{s+3} - \frac{6}{s+2}\right\} = 9e^{-3t} - 6e^{-2t}$.</li>
+            <li><strong>Ex 3 (إزاحة عكسية):</strong> $\mathcal{L}^{-1}\left\{\frac{2s}{(s+1)^3}\right\} = \mathcal{L}^{-1}\left\{\frac{2}{(s+1)^2} - \frac{2}{(s+1)^3}\right\} = 2te^{-t} - t^2e^{-t} = te^{-t}(2-t)$.</li>
+          </ul>
+        </div>
+
+        <!-- Sheet 2 Part B -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">✍️ Sheet no. 2: Exercises Part B (جميع الـ 4 تمارين محلولة)</h4>
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs sm:text-sm">
+              <span>(a) $\frac{s+1}{s^2-7s+6}$ &nbsp;|&nbsp; (b) $\frac{1}{s^3+3s^2}$ &nbsp;|&nbsp; (c) $\frac{1}{s^2-2s+9}$ &nbsp;|&nbsp; (d) $\frac{s+4}{s^2+4s+8}$</span>
+              <span class="text-cyan-500">إظهار الحلول ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-xs sm:text-sm space-y-3">
+              <p><strong>(a)</strong> $\frac{s+1}{(s-6)(s-1)} = \frac{7/5}{s-6} - \frac{2/5}{s-1} \implies \dfrac{7}{5}e^{6t} - \dfrac{2}{5}e^t$.</p>
+              <p><strong>(b)</strong> $\frac{1}{s^2(s+3)} = \frac{-1/9}{s} + \frac{1/3}{s^2} + \frac{1/9}{s+3} \implies -\dfrac{1}{9} + \dfrac{1}{3}t + \dfrac{1}{9}e^{-3t}$.</p>
+              <p><strong>(c) إكمال المربع:</strong> $\frac{1}{(s-1)^2 + 8} = \frac{1}{\sqrt{8}}\cdot\frac{\sqrt{8}}{(s-1)^2+(\sqrt{8})^2} \implies \dfrac{1}{\sqrt{8}}e^t\sin\sqrt{8}t$.</p>
+              <p><strong>(d) إكمال المربع + تجزئة البسط:</strong> $\frac{s+4}{(s+2)^2+4} = \frac{s+2}{(s+2)^2+4} + \frac{2}{(s+2)^2+4} \implies e^{-2t}\cos 2t + e^{-2t}\sin 2t$.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integral & Convolution -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-cyan-600 dark:text-cyan-400">2) لابلاس التكامل وعكسه</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}\left\{\int_0^t f(u)du\right\} = \frac{F(s)}{s}, \quad \mathcal{L}^{-1}\left\{\frac{F(s)}{s}\right\} = \int_0^t f(u)du$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}\{\int_0^t \sin 2u\,du\} = \frac{2}{s(s^2+4)}$.</p>
+            <p class="text-xs sm:text-sm"><strong>Ex 2:</strong> $\mathcal{L}\{\int_0^t u^3 du\} = \frac{6/s^4}{s} = \frac{6}{s^5}$ (أو بتكامل $u^3$ إلى $\frac{t^4}{4}$ ثم لابلاس = $\frac{6}{s^5}$).</p>
+            <p class="text-xs sm:text-sm"><strong>Ex 3:</strong> $\mathcal{L}^{-1}\{\frac{1}{s(s+3)}\} = \int_0^t e^{-3u}du = \frac{1}{3}(1-e^{-3t})$.</p>
+          </div>
+
+          <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-2.5">
+            <h4 class="font-extrabold text-cyan-600 dark:text-cyan-400">3) نظرية الالتفاف (Convolution Theorem)</h4>
+            <div class="math-block bg-slate-100 dark:bg-slate-800/70">$$\mathcal{L}^{-1}\{F(s)\cdot G(s)\} = \int_0^t f(\theta)g(t-\theta)\,d\theta$$</div>
+            <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $\mathcal{L}^{-1}\{\frac{1}{s^2}\cdot\frac{1}{s^2+1}\} = \int_0^t \theta\sin(t-\theta)d\theta$. بالتجزئة ($u=\theta, dv=\sin(t-\theta)d\theta \Rightarrow v=\cos(t-\theta)$) نحصل على $t - \sin t$.</p>
+            <p class="text-xs sm:text-sm"><strong>Ex 2:</strong> $\mathcal{L}^{-1}\{\frac{1}{s(s+3)}\} = \int_0^t 1\cdot e^{-3(t-\theta)}d\theta = \frac{1}{3}(1-e^{-3t})$ (ونفس الناتج بالكسور الجزئية).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 7: LECTURE 6 — SOLVING D.E.s & SIMULTANEOUS D.E.s VIA LAPLACE -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec6" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-rose-600/20 via-indigo-600/15 to-transparent p-5 rounded-2xl border border-rose-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-rose-700 dark:text-rose-300">🎯 المحاضرة 6 — حل المعادلات التفاضلية والآنية بلابلاس</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">قانون المشتقات + الأمثلة + تمارين Sheet 2 + المعادلات التفاضلية الآنية (Simultaneous D.E.s) + الواجب (HW).</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec6" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Derivatives Formula -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">1) لابلاس المشتقات (الرتبة 1 و 2 و $n$)</h4>
+          <div class="math-block bg-slate-100 dark:bg-slate-800/70">
+            $$\mathcal{L}\{f'(t)\} = sF(s) - f(0), \qquad \mathcal{L}\{f''(t)\} = s^2F(s) - sf(0) - f'(0)$$
+            $$\mathcal{L}\{f^{(n)}(t)\} = s^nF(s) - s^{n-1}f(0) - s^{n-2}f'(0) - \dots - f^{(n-1)}(0)$$
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $y''+3y'-4y=t^2, \; y(0)=1, y'(0)=-1$<br/>
+              $\mathcal{L}(y) = \frac{s^4+2s^3+2}{s^3(s+4)(s-1)} = \frac{-13/32}{s} + \frac{-3/8}{s^2} + \frac{-1/2}{s^3} + \frac{-13/32}{s+4} + \frac{1}{s-1}$<br/>
+              <strong>الحل النهائي:</strong> $y(t) = -\frac{13}{32} - \frac{3}{8}t - \frac{1}{4}t^2 - \frac{13}{32}e^{-4t} + e^t$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 2:</strong> $y''-2y'+4y=0, \; y(0)=1, y'(0)=2$<br/>
+              $\mathcal{L}(y) = \frac{s}{s^2-2s+4} = \frac{s-1}{(s-1)^2+3} + \frac{1}{(s-1)^2+3}$<br/>
+              <strong>الحل النهائي:</strong> $y(t) = e^t\cos(\sqrt{3}t) + \frac{1}{\sqrt{3}}e^t\sin(\sqrt{3}t)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sheet 2 Exercises -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">✍️ تمارين Sheet no. 2 (جميع الـ 3 تمارين محلولة)</h4>
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs sm:text-sm">
+              <span>1) $y''+3y'+2y=e^t$ &nbsp;|&nbsp; 2) $y''-5y'+6y=e^{3t}$ &nbsp;|&nbsp; 3) $y'-5y=0, \; y(\pi)=2$</span>
+              <span class="text-cyan-500">إظهار الحلول ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-xs sm:text-sm space-y-3">
+              <p><strong>1)</strong> $y(0)=1, y'(0)=0 \implies Y(s) = \frac{s^2+2s-2}{(s-1)(s+2)(s+1)} = \frac{1/6}{s-1} - \frac{2/3}{s+2} + \frac{3/2}{s+1} \implies y = \dfrac{1}{6}e^t - \dfrac{2}{3}e^{-2t} + \dfrac{3}{2}e^{-t}$.</p>
+              <p><strong>2)</strong> $y(0)=0, y'(0)=-2 \implies Y(s) = \frac{1}{(s-3)^2(s-2)} - \frac{2}{(s-3)(s-2)} = \frac{-3}{s-3} + \frac{1}{(s-3)^2} + \frac{3}{s-2} \implies y = -3e^{3t} + te^{3t} + 3e^{2t}$.</p>
+              <p><strong>3) فكرة امتحانية مهمة ($y(\pi)=2$ بدل $y(0)$):</strong> نترك $y(0)=c$ ثابتاً: $(s-5)Y(s)=c \implies y(t)=ce^{5t}$. الآن نعوض $y(\pi)=2 \Rightarrow ce^{5\pi}=2 \Rightarrow c=2e^{-5\pi} \implies y(t) = 2e^{5(t-\pi)}$.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simultaneous D.E.s -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">2) حل المعادلات التفاضلية الآنية (Simultaneous D.E.s)</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">الخطوات: (1) نأخذ لابلاس للمعادلتين (2) نعوض الشروط الابتدائية (3) نحذف أحد المتغيرين لإيجاد $X(s)$ ثم $x(t)$، ونعوض $x(t)$ في إحدى المعادلتين الأصليتين لإيجاد $y(t)$.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 1:</strong> $x'-2y=\cos 2t, \; y'+2x=\sin 2t, \; x(0)=1, y(0)=0$<br/>
+              نحذف $Y(s)$ فنجد $X(s) = \frac{s+1}{s^2+4} \Rightarrow x(t) = \cos 2t + \frac{1}{2}\sin 2t$.<br/>
+              من المعادلة الأولى: $y = \frac{1}{2}(x'-\cos 2t) = -\sin 2t$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong>Ex 2:</strong> $y'-x=e^t, \; x'+y=e^{-t}, \; x(0)=0, y(0)=0$<br/>
+              $X(s) = \frac{s^2-2s-1}{(s+1)(s-1)(s^2+1)} = \frac{-1/2}{s+1}+\frac{-1/2}{s-1}+\frac{s+1}{s^2+1}$<br/>
+              $x(t) = -\frac{1}{2}e^t - \frac{1}{2}e^{-t} + \cos t + \sin t$، ومن $y=e^{-t}-x'$ نجد $y(t) = \frac{1}{2}e^t + \frac{1}{2}e^{-t} - \cos t + \sin t$.
+            </div>
+          </div>
+
+          <!-- HW -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs sm:text-sm">
+              <span>🏠 HW (Slide 29): $y'+z=t, \quad z'+4y=0, \quad y(0)=1, \; z(0)=-1$</span>
+              <span class="text-cyan-500">إظهار الحل خطوة بخطوة ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-xs sm:text-sm space-y-2">
+              <div class="math-block bg-slate-100 dark:bg-slate-900/60">
+                $$sY - 1 + Z = \frac{1}{s^2} \quad (1), \qquad sZ + 1 + 4Y = 0 \Rightarrow Y = -\frac{sZ+1}{4} \quad (2)$$
+                $$\text{Substitute (2) in (1): } (s^2-4)Z = -s - 4 - \frac{4}{s^2} \implies Z(s) = \frac{1}{s^2} - \frac{7/4}{s-2} + \frac{3/4}{s+2}$$
+                $$\therefore z(t) = t - \frac{7}{4}e^{2t} + \frac{3}{4}e^{-2t}, \qquad y(t) = -\frac{1}{4}z'(t) = -\frac{1}{4} + \frac{7}{8}e^{2t} + \frac{3}{8}e^{-2t}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 8: LECTURES 7 & 8 — 2ND ORDER & D-OPERATOR -->
+      <!-- ===================================================================== -->
+      <section id="tab-lec78" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-emerald-600/20 via-indigo-600/15 to-transparent p-5 rounded-2xl border border-emerald-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">🚀 المحاضرتان 7 و 8 — معادلات الرتبة الثانية و D-Operator</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">المتجانسة (3 حالات) + غير المتجانسة بالمعاملات غير المحددة + Tutorial Sheet + طريقة المؤثر $D$ (النظريات I, II, III).</p>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-cardbg px-3.5 py-2 rounded-xl border border-slate-200 dark:border-borderbg text-xs font-bold">
+            <input type="checkbox" class="progress-check w-4 h-4 accent-emerald-500" data-module="lec78" onchange="saveProgress()" />
+            <span>تمت المراجعة</span>
+          </label>
+        </div>
+
+        <!-- Lec 7: Homogeneous -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3">
+          <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">1) Lec 7: المعادلات المتجانسة $ay''+by'+cy=0$</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong class="text-emerald-500">حالة A: جذور حقيقية مختلفة</strong><br/>
+              <strong>Ex 1:</strong> $2y''+5y'-3y=0$<br/>
+              $D=\frac{1}{2}, -3 \Rightarrow y = Ae^{\frac{1}{2}x} + Be^{-3x}$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong class="text-cyan-500">حالة B: جذور حقيقية متساوية</strong><br/>
+              <strong>Ex 2:</strong> $y''-6y'+9y=0$<br/>
+              $D_1=D_2=3 \Rightarrow y = (A+Bx)e^{3x}$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <strong class="text-amber-500">حالة C: جذور مركبة $\alpha \pm j\beta$</strong><br/>
+              <strong>Ex 3:</strong> $y''+y'+y=0$<br/>
+              $D=-\frac{1}{2}\pm\frac{\sqrt{3}}{2}j \Rightarrow y = e^{-\frac{1}{2}x}(A\cos\frac{\sqrt{3}}{2}x+B\sin\frac{\sqrt{3}}{2}x)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Lec 8 Part 1: Undetermined Coefficients -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-4">
+          <h4 class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">2) Lec 8 (الجزء 1): المعاملات غير المحددة ($y_{GS} = y_H + y_P$)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80">
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$f(x)$</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$k$</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$kx$</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$kx^2$</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$k\sin x$ أو $k\cos x$</th>
+                  <th class="p-2 border-b border-slate-200 dark:border-borderbg">$e^{kx}$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2 font-bold">$y_P$</td>
+                  <td class="p-2">$C$</td>
+                  <td class="p-2">$Cx+D$</td>
+                  <td class="p-2">$Cx^2+Dx+E$</td>
+                  <td class="p-2">$A\cos x + B\sin x$</td>
+                  <td class="p-2">$Ce^{kx}$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs sm:text-sm"><strong>Ex 1:</strong> $y''-5y'+6y=24 \Rightarrow y_H=Ae^{2x}+Be^{3x}, \; y_P=4 \Rightarrow y=Ae^{2x}+Be^{3x}+4$.<br/>
+          <strong>Ex 2:</strong> $y''+14y'+49y=4e^{5x} \Rightarrow y_H=e^{-7x}(A+Bx), \; y_P=\frac{e^{5x}}{36}$.</p>
+
+          <!-- Tutorial Sheet -->
+          <div class="border border-slate-200 dark:border-borderbg rounded-xl overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/60 font-bold text-xs sm:text-sm">
+              <span>✍️ Lecture 8 Tutorial Sheet (جميع التمارين الـ 4 محلولة)</span>
+              <span class="text-cyan-500">إظهار الحلول ▼</span>
+            </button>
+            <div class="accordion-content p-4 text-xs sm:text-sm space-y-2.5">
+              <p><strong>1)</strong> $y''-5y'+6y=x^2 \implies y_P=Cx^2+Dx+E \implies y_{GS} = Ae^{2x}+Be^{3x}+\dfrac{x^2}{6}+\dfrac{5x}{18}+\dfrac{19}{108}$.</p>
+              <p><strong>2)</strong> $y''-5y'+6y=2\sin 4x \implies y_P=C\cos 4x+D\sin 4x \implies y_{GS} = Ae^{2x}+Be^{3x}+\dfrac{1}{25}(2\cos 4x-\sin 4x)$.</p>
+              <p><strong>3)</strong> $y''+6y'+9y=2e^{2x} \implies y_P=Ce^{2x} \implies y_{GS} = e^{-3x}(A+Bx)+\dfrac{2e^{2x}}{25}$.</p>
+              <p><strong>4)</strong> $y''-2y'+5y=5x+3 \implies y_P=Cx+D \implies y_{GS} = e^x(A\cos 2x+B\sin 2x)+x+1$.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lec 8 Part 2: D-Operator -->
+        <div class="searchable-card bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-4">
+          <h4 class="text-base font-extrabold text-cyan-600 dark:text-cyan-400">3) Lec 8 (الجزء 2): طريقة المؤثر $D$ (D-Operator Method)</h4>
+          <p class="text-xs sm:text-sm">المؤثر العكسي $\frac{1}{D}$ يعني التكامل (بدون ثابت)، ومثلاً $\frac{1}{D^2}\{x^2+5x-4\} = \frac{x^4}{12}+\frac{5x^3}{6}-2x^2$.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1">
+              <strong class="text-indigo-500">Theorem I:</strong><br/>
+              $F(D)\{e^{ax}\} = e^{ax}F(a)$<br/>
+              مثال: $(D^2+2D-3)\{e^{ax}\} = e^{ax}(a^2+2a-3)$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1">
+              <strong class="text-cyan-500">Theorem II:</strong><br/>
+              $F(D)\{e^{ax}V\} = e^{ax}F(D+a)\{V\}$<br/>
+              Ex 3: $\frac{1}{D^2-8D+16}\{e^{4x}x^2\} = e^{4x}\frac{1}{D^2}\{x^2\} = \frac{e^{4x}x^4}{12}$.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1">
+              <strong class="text-amber-500">Theorem III ($D^2$ فقط!):</strong><br/>
+              $F(D^2)\{\sin ax / \cos ax\} = F(-a^2)\{\dots\}$<br/>
+              مثال: $\frac{1}{D^2-3}\{\cos 2x\} = -\frac{1}{7}\cos 2x$.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+            <strong>⚠️ حيلة المرافق الامتحانية (Ex 3 — Slide 23):</strong> عند حل $y''+3y'+2y=\sin 2x$ نعوض $D^2=-4$ فنحصل على $\frac{1}{3D-2}\sin 2x$. لأن نظرية III لا تُطبق على $D$، نضرب البسط والمقام بالمرافق $(3D+2)$ لنحول المقام إلى $9D^2-4 = -40$ ثم نشتق البسط!
+            <div class="math-block bg-white/80 dark:bg-slate-900/70 mt-2">
+              $$y_P = \frac{3D+2}{9D^2-4}\sin 2x = \frac{6\cos 2x + 2\sin 2x}{-40} = -\frac{1}{20}(3\cos 2x + \sin 2x)$$
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm"><strong>بقية أمثلة D-Operator:</strong> Ex 1: $y''+4y'+3y=e^{2x} \Rightarrow y=Ae^{-x}+Be^{-3x}+\frac{e^{2x}}{15}$ &nbsp;|&nbsp; Ex 2: $y''+6y'+9y=e^{5x} \Rightarrow y=e^{-3x}(A+Bx)+\frac{e^{5x}}{64}$.</p>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 9: INTERACTIVE EXAM QUIZ (16 QUESTIONS) -->
+      <!-- ===================================================================== -->
+      <section id="tab-quiz" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-indigo-600/20 via-emerald-600/15 to-transparent p-5 rounded-2xl border border-indigo-500/30">
+          <div>
+            <h3 class="text-xl font-extrabold text-indigo-700 dark:text-cyan-300">📝 اختبر نفسك — اختبار مراجعة تفاعلي (16 سؤال)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">أسئلة شاملة لجميع المحاضرات مع تصحيح فوري وشرح مفصل لكل إجابة.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-xl bg-white dark:bg-cardbg border border-slate-200 dark:border-borderbg font-extrabold text-sm">
+              النتيجة: <span id="quizScore" class="text-emerald-600 dark:text-emerald-400">0</span> / 16
+            </div>
+            <button onclick="initQuiz()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm transition shadow">
+              🔄 إعادة الاختبار
+            </button>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. KATEX RENDERING HELPER
+       ========================================================================= */
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* =========================================================================
+       2. NAVIGATION & SIDEBAR
+       ========================================================================= */
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sb.classList.remove('translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(tabId);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        renderMath(activePanel);
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition bg-indigo-600 text-white shadow'
+          : 'nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-right transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       3. ACCORDIONS
+       ========================================================================= */
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const isOpen = content.classList.toggle('open');
+      if (isOpen) renderMath(content);
+    }
+
+    /* =========================================================================
+       4. THEME TOGGLE (DARK DEFAULT)
+       ========================================================================= */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('em1_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem('em1_theme');
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeIcon').textContent = '🌙';
+      } else {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+      }
+    }
+
+    /* =========================================================================
+       5. STUDY PROGRESS (LOCALSTORAGE)
+       ========================================================================= */
+    function saveProgress() {
+      const state = {};
+      let completed = 0;
+      const checks = document.querySelectorAll('.progress-check');
+      checks.forEach(ch => {
+        state[ch.dataset.module] = ch.checked;
+        if (ch.checked) completed++;
+        const badge = document.getElementById('badge-' + ch.dataset.module);
+        if (badge) badge.classList.toggle('hidden', !ch.checked);
+      });
+      localStorage.setItem('em1_progress', JSON.stringify(state));
+      const pct = Math.round((completed / checks.length) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressText').textContent = pct + '%';
+      document.getElementById('progressCount').textContent = `${completed} من ${checks.length} وحدات مكتملة`;
+    }
+
+    function loadProgress() {
+      try {
+        const state = JSON.parse(localStorage.getItem('em1_progress') || '{}');
+        document.querySelectorAll('.progress-check').forEach(ch => {
+          ch.checked = !!state[ch.dataset.module];
+        });
+      } catch (e) {}
+      saveProgress();
+    }
+
+    /* =========================================================================
+       6. LIVE SEARCH FILTER
+       ========================================================================= */
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.searchable-card').forEach(card => {
+        if (!q) {
+          card.classList.remove('search-hidden');
+        } else {
+          const match = card.textContent.toLowerCase().includes(q);
+          card.classList.toggle('search-hidden', !match);
+        }
+      });
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE QUIZ (16 HIGH-YIELD QUESTIONS)
+       ========================================================================= */
+    const quizData = [
+      {
+        q: '1) أي من الكسور التالية يُعد كسراً غير فعلي (Improper Fraction)؟',
+        options: ['$\\frac{x+7}{x^2-x-6}$', '$\\frac{x^2+2x+1}{x^2+x+1}$', '$\\frac{5x}{(x^2+x+1)(x-2)}$', '$\\frac{1}{s^3+3s^2}$'],
+        ans: 1,
+        exp: 'لأن درجة البسط ($2$) تساوي درجة المقام ($2$)، لذا فهو Improper Fraction ونضيف ثابتاً $A$ قبل الكسر الجزئي.'
+      },
+      {
+        q: '2) ما هي صيغة التحليل الصحيحة للكسر $\\frac{8x^3+13x}{(x^2+2)^2}$؟',
+        options: ['$\\frac{A}{x^2+2}+\\frac{B}{(x^2+2)^2}$', '$\\frac{Ax+B}{x^2+2}+\\frac{Cx+D}{(x^2+2)^2}$', '$\\frac{Ax+B}{x^2+2}+\\frac{C}{(x^2+2)^2}$', '$A+\\frac{Bx+C}{(x^2+2)^2}$'],
+        ans: 1,
+        exp: 'لأن $(x^2+2)^2$ عامل تربيعي مكرر (Case 4)، فيجب وضع بسط خطي لكل أس.'
+      },
+      {
+        q: '3) ما هو شرط أن تكون المعادلة $M(x,y)dx + N(x,y)dy = 0$ تامة (Exact)؟',
+        options: ['$\\frac{\\partial M}{\\partial x} = \\frac{\\partial N}{\\partial y}$', '$\\frac{\\partial M}{\\partial y} = \\frac{\\partial N}{\\partial x}$', '$M(x,y) = N(x,y)$', '$M_y + N_x = 0$'],
+        ans: 1,
+        exp: 'الشرط الأساسي للتمام هو تساوي المشتقة الجزئية لـ $M$ بالنسبة لـ $y$ مع مشتقة $N$ بالنسبة لـ $x$.'
+      },
+      {
+        q: '4) ما هو عامل التكامل (IF) للمعادلة الخطية $y\' + \\frac{1}{x}y = \\sin x$؟',
+        options: ['$e^x$', '$\\ln x$', '$x$', '$\\frac{1}{x}$'],
+        ans: 2,
+        exp: '$IF = e^{\\int \\frac{1}{x}dx} = e^{\\ln x} = x$.'
+      },
+      {
+        q: '5) في معادلة برنولي $\\frac{dy}{dx} + 2y = 3y^2$، ما هو التعويض المناسب $v$؟',
+        options: ['$v = y^2$', '$v = y^{-1} = \\frac{1}{y}$', '$v = y^{-2}$', '$v = 2y$'],
+        ans: 1,
+        exp: 'لأن $n=2$، نستخدم $v = y^{1-n} = y^{1-2} = y^{-1}$.'
+      },
+      {
+        q: '6) ما هو تحويل لابلاس للدالة $\\mathcal{L}\\{\\cosh(at)\\}$؟',
+        options: ['$\\frac{a}{s^2-a^2}$', '$\\frac{s}{s^2+a^2}$', '$\\frac{s}{s^2-a^2}$', '$\\frac{a}{s^2+a^2}$'],
+        ans: 2,
+        exp: 'الدوال الزائدية ($\\sinh, \\cosh$) يكون المقام فيها طرحاً ($s^2-a^2$)، و $\\cosh$ يأخذ $s$ في البسط.'
+      },
+      {
+        q: '7) باستخدام خاصية الإزاحة، ما قيمة $\\mathcal{L}\\{t^3 e^t\\}$؟',
+        options: ['$\\frac{3}{(s-1)^4}$', '$\\frac{6}{(s-1)^4}$', '$\\frac{6}{(s+1)^4}$', '$\\frac{6}{s^4-1}$'],
+        ans: 1,
+        exp: '$\\mathcal{L}\\{t^3\\} = \\frac{3!}{s^4} = \\frac{6}{s^4}$، وبإزاحة $s \\to s-1$ نحصل على $\\frac{6}{(s-1)^4}$.'
+      },
+      {
+        q: '8) ما قيمة $\\mathcal{L}\\{t \\sinh(2t)\\}$ باستخدام خاصية الضرب في $t$؟',
+        options: ['$\\frac{4s}{(s^2-4)^2}$', '$\\frac{-4s}{(s^2-4)^2}$', '$\\frac{2}{(s^2-4)^2}$', '$\\frac{4s}{(s^2+4)^2}$'],
+        ans: 0,
+        exp: '$\\mathcal{L}\\{t f(t)\\} = -\\frac{d}{ds}\\left(\\frac{2}{s^2-4}\\right) = -\\frac{-2(2s)}{(s^2-4)^2} = \\frac{4s}{(s^2-4)^2}$.'
+      },
+      {
+        q: '9) ما قيمة $\\mathcal{L}\\left\\{\\frac{\\sin t}{t}\\right\\}$؟',
+        options: ['$\\tan^{-1}(s)$', '$\\frac{\\pi}{2} - \\tan^{-1}(s)$', '$\\frac{1}{s(s^2+1)}$', '$\\ln(s^2+1)$'],
+        ans: 1,
+        exp: 'باستخدام خاصية القسمة على $t$: $\\int_s^\\infty \\frac{1}{s^2+1}ds = [\\tan^{-1}s]_s^\\infty = \\frac{\\pi}{2} - \\tan^{-1}(s)$.'
+      },
+      {
+        q: '10) ما هو لابلاس العكسي $\\mathcal{L}^{-1}\\left\\{\\frac{s}{s^2+2}\\right\\}$؟',
+        options: ['$\\cos(2t)$', '$\\sin(\\sqrt{2}t)$', '$\\cos(\\sqrt{2}t)$', '$\\frac{1}{\\sqrt{2}}\\cos(\\sqrt{2}t)$'],
+        ans: 2,
+        exp: 'هنا $a^2 = 2 \\Rightarrow a = \\sqrt{2}$، والبسط يحتوي على $s$ لذا الناتج $\\cos(\\sqrt{2}t)$.'
+      },
+      {
+        q: '11) ما قيمة $\\mathcal{L}^{-1}\\left\\{\\frac{1}{s(s+3)}\\right\\}$؟',
+        options: ['$\\frac{1}{3}(1-e^{-3t})$', '$\\frac{1}{3}(1+e^{-3t})$', '$1-e^{-3t}$', '$\\frac{1}{3}e^{-3t}$'],
+        ans: 0,
+        exp: 'سواء بخاصية التكامل أو الالتفاف أو الكسور الجزئية، الناتج هو $\\frac{1}{3}(1-e^{-3t})$.'
+      },
+      {
+        q: '12) ما هو تحويل لابلاس للمشتقة الثانية $\\mathcal{L}\\{y\'\'(t)\\}$؟',
+        options: ['$s^2Y(s) - sy(0) - y\'(0)$', '$s^2Y(s) + sy(0) + y\'(0)$', '$s^2Y(s) - y(0) - sy\'(0)$', '$sY(s) - y\'(0)$'],
+        ans: 0,
+        exp: 'القانون القياسي هو $\\mathcal{L}\\{y\'\'\\} = s^2Y(s) - sy(0) - y\'(0)$.'
+      },
+      {
+        q: '13) ما هو الحل العام للمعادلة المتجانسة $y\'\' - 6y\' + 9y = 0$؟',
+        options: ['$Ae^{3x} + Be^{-3x}$', '$(A+Bx)e^{3x}$', '$e^{3x}(A\\cos x + B\\sin x)$', '$(A+Bx)e^{-3x}$'],
+        ans: 1,
+        exp: 'المعادلة المساعدة $(D-3)^2=0$ لها جذران حقيقيان متساويان $D_1=D_2=3$، لذا الحل $(A+Bx)e^{3x}$.'
+      },
+      {
+        q: '14) عند حل $y\'\' - 5y\' + 6y = 2\\sin(4x)$ بطريقة المعاملات غير المحددة، ماذا نفرض $y_P$؟',
+        options: ['$A\\sin(4x)$', '$A\\cos(4x) + B\\sin(4x)$', '$Ax\\sin(4x)$', '$C e^{4x}$'],
+        ans: 1,
+        exp: 'حسب الجدول 1، لأي دالة $\\sin$ أو $\\cos$ نفرض دائماً مجموعهما $A\\cos(4x)+B\\sin(4x)$.'
+      },
+      {
+        q: '15) باستخدام نظرية III للمؤثر $D$، ما قيمة $\\frac{1}{D^2-3}\\{\\cos 2x\\}$؟',
+        options: ['$\\frac{1}{1}\\cos 2x$', '$-\\frac{1}{7}\\cos 2x$', '$\\frac{1}{7}\\cos 2x$', '$-\\frac{1}{5}\\cos 2x$'],
+        ans: 1,
+        exp: 'نعوض $D^2 = -a^2 = -4$ فيكون المقام $-4-3 = -7$، والناتج $-\\frac{1}{7}\\cos 2x$.'
+      },
+      {
+        q: '16) باستخدام نظرية II للمؤثر $D$، ما قيمة $\\frac{1}{D^2-8D+16}\\{e^{4x}x^2\\}$؟',
+        options: ['$\\frac{e^{4x}x^4}{12}$', '$\\frac{e^{4x}x^3}{3}$', '$e^{4x}x^2$', '$\\frac{e^{4x}x^4}{4}$'],
+        ans: 0,
+        exp: 'بإخراج $e^{4x}$ واستبدال $D \\to D+4$ يصبح المقام $D^2$، وبالتكامل مرتين لـ $x^2$ نحصل على $\\frac{e^{4x}x^4}{12}$.'
+      }
+    ];
+
+    let score = 0;
+    function initQuiz() {
+      score = 0;
+      document.getElementById('quizScore').textContent = '0';
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      quizData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-cardbg rounded-2xl border border-slate-200 dark:border-borderbg p-5 space-y-3 shadow-sm';
+        card.innerHTML = `
+          <p class="font-bold text-sm sm:text-base">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="q-opts-${idx}">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="answerQuiz(${idx}, ${oIdx}, this)" class="q-opt-${idx} p-3 rounded-xl border border-slate-200 dark:border-borderbg bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400 text-right text-xs sm:text-sm font-semibold transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="q-exp-${idx}" class="hidden p-3 rounded-xl text-xs sm:text-sm"></div>
+        `;
+        container.appendChild(card);
+      });
+      renderMath(container);
+    }
+
+    function answerQuiz(qIdx, chosenIdx, btn) {
+      const buttons = document.querySelectorAll(`.q-opt-${qIdx}`);
+      buttons.forEach(b => b.disabled = true);
+
+      const item = quizData[qIdx];
+      const expEl = document.getElementById(`q-exp-${qIdx}`);
+      expEl.classList.remove('hidden');
+
+      if (chosenIdx === item.ans) {
+        score++;
+        document.getElementById('quizScore').textContent = score;
+        btn.classList.add('!bg-emerald-500/20', '!border-emerald-500', 'text-emerald-700', 'dark:text-emerald-300');
+        expEl.className = 'p-3 rounded-xl text-xs sm:text-sm bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300';
+        expEl.innerHTML = `<strong>✅ إجابة صحيحة!</strong> ${item.exp}`;
+      } else {
+        btn.classList.add('!bg-rose-500/20', '!border-rose-500', 'text-rose-700', 'dark:text-rose-300');
+        buttons[item.ans].classList.add('!bg-emerald-500/20', '!border-emerald-500');
+        expEl.className = 'p-3 rounded-xl text-xs sm:text-sm bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300';
+        expEl.innerHTML = `<strong>❌ إجابة خاطئة.</strong> ${item.exp}`;
+      }
+      renderMath(expEl);
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION ON LOAD
+       ========================================================================= */
+    window.addEventListener('load', () => {
+      loadTheme();
+      loadProgress();
+      initQuiz();
+      switchTab('tab-cheatsheet');
+      renderMath(document.body);
+    });
+  </script>
+</body>
+</html>
